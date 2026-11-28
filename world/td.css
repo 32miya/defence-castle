@@ -163,3 +163,9 @@ table.tdSc tr.d td{color:#d9c8ff;border:none}
 .tdRes .b2{top:87.3%;height:4.8%}
 #td .tdRes .rBt{font-weight:800;font-size:4.4cqw;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 #td .tdRes .b0{font-size:4.8cqw}
+/* 魔物の肖像 */
+#tdNext img.fi{width:20px;height:20px;border-radius:50%;vertical-align:-5px;margin:0 2px 0 4px;box-shadow:0 0 0 1px rgba(255,217,120,.5)}
+#tdFoe{display:flex;gap:12px;align-items:center}
+#tdFoe img.fp{width:84px;height:84px;flex:none;border-radius:50%;box-shadow:0 0 0 2px #d9b46a,0 4px 14px rgba(0,0,0,.6)}
+.tdBox ul.foes li{display:flex;gap:8px;align-items:center}
+.tdBox ul.foes img.fb{width:44px;height:44px;flex:none;border-radius:50%;box-shadow:0 0 0 1px #d9b46a}

@@ -530,7 +530,9 @@ function callWave(early){ if(G.over||(!ENDLESS&&G.wave>=WAVES.length-1)) return;
   banner(`第${G.wave+1}波「${W.name}」`,boss?EN[boss[0]].name+'が来る！':W.kind==='calm'?'静かな波。いまのうちに備えよう':W.kind==='rush'?'休みなく押し寄せる！':W.kind==='elite'?'光る精鋭がまじっている':waveText(G.wave)); snd('wave'); updUI(true); }
 function waveCount(t,n,r){ return EN[t].boss?n:Math.max(1,Math.round(n*CNT_MUL*D.cnt*(r==='air'?AIR_MUL:1))); }
 function routeName(k){ if(k==='g1'&&GROUND.length>2) return GROUND.slice(1).map(r=>r.name).join('・'); const r=routeOf(k); return r?r.name:''; }
-function waveText(i){ const W=waveAt(i); if(!W) return ''; return W.q.map(([t,n,r,,,o])=>`${o&&o.name||EN[t].name}${EN[t].boss||o&&o.name?'':'×'+waveCount(t,n,r)}${EN[t].tag?`〈${EN[t].tag}〉`:''}（${routeName(r)}）`).join('・'); }
+const FACE=k=>BASE+'img/foe/'+(k==='slimelet'?'slime':k)+'.webp';
+const faceImg=(k,c='fi')=>`<img class="${c}" src="${FACE(k)}" alt="">`;
+function waveText(i,ic){ const W=waveAt(i); if(!W) return ''; return W.q.map(([t,n,r,,,o])=>`${ic?faceImg(t):''}${o&&o.name||EN[t].name}${EN[t].boss||o&&o.name?'':'×'+waveCount(t,n,r)}${EN[t].tag?`〈${EN[t].tag}〉`:''}（${routeName(r)}）`).join('・'); }
 /* ★3の目安（その難易度で倒せる魔物の点の合計） */
 const PAR=(()=>{ let s=0; for(let i=0;i<WAVES.length;i++) for(const [t,n,r] of WAVES[i].q) s+=EN[t].score*waveCount(t,n,r); return s; })();
 
@@ -697,7 +699,7 @@ const SK_ICON={met:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffd09a" stroke
   kn:'<svg viewBox="0 0 24 24" fill="#dfe4ee"><path d="M12 2 5 5v6c0 5 3 9 7 11 4-2 7-6 7-11V5z" fill="#2a4a8a" stroke="#dfe4ee" stroke-width="1.5"/><path d="M11 6h2v12h-2zM8 10h8v2H8z"/></svg>'};
 const root=document.createElement('div'); root.id='td';
 const diffChips=()=>Object.entries(DIFFS).map(([k,v])=>`<button data-diff="${k}" class="${k===DK?'on':''}">${v.name}<small>点×${v.score}</small></button>`).join('');
-const foeList=NEWHERE.map(k=>`<li><b>${EN[k].name}</b>〈${EN[k].tag}〉 ${EN[k].tip}</li>`).join('');
+const foeList=NEWHERE.map(k=>`<li>${faceImg(k,'fb')}<span><b>${EN[k].name}</b>〈${EN[k].tag}〉 ${EN[k].tip}</span></li>`).join('');
 root.innerHTML=`
 <div id="tdTop"><div id="tdStat"><span class="nm mc">${MAP.name}　防衛戦<i id="tdDiffNm"></i></span><div class="row"><span class="tdChip gold">${SVG_COIN}<span id="tdGold">0</span></span><span class="tdChip life" id="tdLife">${SVG_GEM}<span id="tdLives">0</span></span><span class="tdChip wave" id="tdWv">第0波</span><span class="tdChip score">${SVG_STAR}<span id="tdScore">0</span></span></div><div id="tdCombo"></div></div>
   <span class="sp"></span><div class="btns"><button class="tdRnd pe" id="tdSpd" aria-label="速さ">×1</button><button class="tdRnd pe" id="tdPause" aria-label="一時停止">❚❚</button></div></div>
@@ -721,7 +723,7 @@ ${BENCH?'<div id="tdFps"></div>':''}`;
 document.body.appendChild(root);
 const touch=document.createElement('div'); touch.id='tdTouch'; document.body.appendChild(touch);
 root.addEventListener('pointerdown',unlockAudio);
-{ const l=document.createElement('link'); l.rel='stylesheet'; l.href=BASE+'td.css?v=3'; document.head.appendChild(l); }
+{ const l=document.createElement('link'); l.rel='stylesheet'; l.href=BASE+'td.css?v=4'; document.head.appendChild(l); }
 /* さんぽの画面（地図・ボタン・案内）は隠す */
 for(const el of [...document.body.children]){ if(el===root||el===touch||el.contains(renderer.domElement)||el.tagName==='SCRIPT'||el.tagName==='STYLE'||el.tagName==='LINK') continue; el.style.display='none'; }
 touch.addEventListener('pointerdown',onDown); addEventListener('pointermove',onMove); addEventListener('pointerup',onUp); addEventListener('pointercancel',onUp);
@@ -777,7 +779,7 @@ let banT=0; function banner(a,b){ const el=$('tdBanner'); el.innerHTML=`<span cl
 let cenT=0; function popCenter(t){ const el=$('tdCenter'); el.textContent=t; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); clearTimeout(cenT); cenT=setTimeout(()=>el.classList.remove('go'),1600); }
 function comboShow(){ const el=$('tdCombo'); el.innerHTML=`<b>${G.combo}</b>コンボ <small>×${(1+Math.min(G.combo,30)*.04).toFixed(2)}</small>`; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
 function flash(col){ const el=$('tdFlash'); el.style.background=col; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
-let foeT=0; function newFoe(k){ const d=EN[k],el=$('tdFoe'); el.innerHTML=`<p class="k">新しい魔物</p><b class="mc">${d.name}</b>${d.tag?`〈${d.tag}〉`:''}<span>${d.tip}</span>`; el.hidden=false; clearTimeout(foeT); foeT=setTimeout(()=>el.hidden=true,5200); el.onclick=()=>el.hidden=true; }
+let foeT=0; function newFoe(k){ const d=EN[k],el=$('tdFoe'); el.innerHTML=`${faceImg(k,'fp')}<div><p class="k">新しい魔物</p><b class="mc">${d.name}</b>${d.tag?`〈${d.tag}〉`:''}<span>${d.tip}</span></div>`; el.hidden=false; clearTimeout(foeT); foeT=setTimeout(()=>el.hidden=true,5200); el.onclick=()=>el.hidden=true; }
 /* 浮き文字（金貨） */
 const pops=[]; function popText(x,y,z,txt,col){ if(pops.length>16){ const o=pops.shift(); o.el.remove(); } const el=document.createElement('div'); el.className='tdPop'; el.textContent=txt; if(col) el.style.color=col; $('tdPops').appendChild(el); pops.push({el,x,y,z,t:0}); }
 function popGold(e,g){ popText(e.x,e.y+e.d.size*GS*1.3,e.z,'+'+g); }
@@ -788,10 +790,10 @@ function updUI(force){ const set=(id,v)=>{ if(last[id]!==v){ last[id]=v; $(id).i
   set('tdGold',String(Math.floor(G.gold))); set('tdLives',String(Math.max(0,G.lives))); set('tdScore',fmt(G.score));
   set('tdWv',ENDLESS?`第${Math.max(0,G.wave+1)}波<small>∞</small>`:`第${Math.max(0,G.wave+1)}/${WAVES.length}波`);
   const wb=$('tdWave'), nx=G.wave+1, W=waveAt(nx);
-  if(!G.started){ wb.disabled=false; set('tdWave','防衛開始<small>第1波を呼ぶ</small>'); set('tdNext',`第1波「${WAVES[0].name}」：<b>${waveText(0)}</b>`); }
+  if(!G.started){ wb.disabled=false; set('tdWave','防衛開始<small>第1波を呼ぶ</small>'); set('tdNext',`第1波「${WAVES[0].name}」：<b>${waveText(0,1)}</b>`); }
   else if(!ENDLESS&&G.wave>=WAVES.length-1){ wb.disabled=true; set('tdWave',G.spawnDone?'最後の波<small>残りを倒せ</small>':'最後の波<small>敵が出てくる</small>'); set('tdNext',`残る敵 <b>${enemies.length+G.queue.length}</b>`); }
-  else if(G.nextT>0){ wb.disabled=false; set('tdWave',`次の波を呼ぶ<small>あと${Math.ceil(G.nextT)}秒・早いほど得</small>`); set('tdNext',`第${nx+1}波「${W.name}」：<b>${waveText(nx)}</b>`); }
-  else { wb.disabled=true; set('tdWave',`第${G.wave+1}波<small>敵が出てくる</small>`); set('tdNext',`次 第${nx+1}波「${W.name}」：<b>${waveText(nx)}</b>`); }
+  else if(G.nextT>0){ wb.disabled=false; set('tdWave',`次の波を呼ぶ<small>あと${Math.ceil(G.nextT)}秒・早いほど得</small>`); set('tdNext',`第${nx+1}波「${W.name}」：<b>${waveText(nx,1)}</b>`); }
+  else { wb.disabled=true; set('tdWave',`第${G.wave+1}波<small>敵が出てくる</small>`); set('tdNext',`次 第${nx+1}波「${W.name}」：<b>${waveText(nx,1)}</b>`); }
   root.querySelectorAll('[data-sk]').forEach(b=>{ const k=b.dataset.sk,c=G.cd[k]; b.disabled=c>0||!G.started; b.classList.toggle('arm',G.arm===k); b.querySelector('i').style.top=(c>0?(1-c/SK[k].cd)*100:100)+'%'; });
   if(G.combo<5) $('tdCombo').classList.remove('go');
   if(SEL&&!$('tdSheet').hidden) refreshSheet();
@@ -822,6 +824,7 @@ let RESULT=null;
 /* 結果画面の背景（城と金の枠。上＝勝敗、中＝点数と記録、下＝ボタン3つ） */
 const RES_BG=BASE+'img/result-bg.webp';
 const resImg=new Image(); resImg.src=RES_BG;
+Object.keys(EN).forEach(k=>{ if(k!=='slimelet'){ const i=new Image(); i.src=FACE(k); } });
 function finish(win){ G.over=true; G.paused=false; select(null); G.arm=null;
   if(win){ const lb=Math.round(G.lives*300*D.score), cb=Math.round(3000*D.score); G.score+=lb+cb; G.sc.lives=lb; G.sc.clear=cb; }
   const stars=win?(G.lives>=G.maxLives*.85&&G.score>=PAR*D.score*3?3:G.lives>=G.maxLives*.5?2:1):0, next=ST.STAGES[STAGE_I+1];
