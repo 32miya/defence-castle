@@ -721,7 +721,7 @@ ${BENCH?'<div id="tdFps"></div>':''}`;
 document.body.appendChild(root);
 const touch=document.createElement('div'); touch.id='tdTouch'; document.body.appendChild(touch);
 root.addEventListener('pointerdown',unlockAudio);
-{ const l=document.createElement('link'); l.rel='stylesheet'; l.href=BASE+'td.css?v=2'; document.head.appendChild(l); }
+{ const l=document.createElement('link'); l.rel='stylesheet'; l.href=BASE+'td.css?v=3'; document.head.appendChild(l); }
 /* さんぽの画面（地図・ボタン・案内）は隠す */
 for(const el of [...document.body.children]){ if(el===root||el===touch||el.contains(renderer.domElement)||el.tagName==='SCRIPT'||el.tagName==='STYLE'||el.tagName==='LINK') continue; el.style.display='none'; }
 touch.addEventListener('pointerdown',onDown); addEventListener('pointermove',onMove); addEventListener('pointerup',onUp); addEventListener('pointercancel',onUp);
@@ -819,46 +819,63 @@ function applyQual(){ if(HOST.setQual) HOST.setQual(OPT.light?'low':'high'); con
 
 /* ================= 結果 ================= */
 let RESULT=null;
+/* 結果画面の背景（城と金の枠。上＝勝敗、中＝点数と記録、下＝ボタン3つ） */
+const RES_BG=BASE+'img/result-bg.webp';
+const resImg=new Image(); resImg.src=RES_BG;
 function finish(win){ G.over=true; G.paused=false; select(null); G.arm=null;
   if(win){ const lb=Math.round(G.lives*300*D.score), cb=Math.round(3000*D.score); G.score+=lb+cb; G.sc.lives=lb; G.sc.clear=cb; }
   const stars=win?(G.lives>=G.maxLives*.85&&G.score>=PAR*D.score*3?3:G.lives>=G.maxLives*.5?2:1):0, next=ST.STAGES[STAGE_I+1];
   const bk=(ENDLESS?'∞':'')+DK, B=((SV.best=SV.best||{})[MAP.id]=SV.best[MAP.id]||{}), old=B[bk], isBest=!old||G.score>old.score;
   if(!BENCH){ if(isBest) B[bk]={score:Math.round(G.score),stars:Math.max(stars,old&&old.stars||0),wave:G.wave+1,lives:G.lives,date:Date.now()}; else if(stars>(old.stars||0)) old.stars=stars;
     if(win){ const r=(SV.stages=SV.stages||{})[MAP.id]||{}; r.cleared=true; r.stars=Math.max(r.stars||0,stars); SV.stages[MAP.id]=r; } save(); }
-  RESULT={win,stars,score:Math.round(G.score),isBest,best:isBest?Math.round(G.score):old.score,endless:ENDLESS,wave:G.wave+1};
-  const st='★'.repeat(stars)+'<s>'+'★'.repeat(3-stars)+'</s>';
-  const rows=[['倒した魔物',`${G.kills}体`,G.sc.kill],['コンボ（最大 '+G.maxCombo+'）','',G.sc.combo],['無傷の波',`${G.perfect}回`,G.sc.perfect],['早めに呼んだ',`${G.early}回`,G.sc.early]].concat(win?[['残った結界',`${G.lives}／${G.maxLives}`,G.sc.lives],['守り抜いた','',G.sc.clear]]:[]);
-  const tbl=`<table class="tdSc">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${fmt(r[2])}</td></tr>`).join('')}<tr class="d"><td>難易度 ${D.name}</td><td></td><td>×${D.score}</td></tr></table>`;
-  const scoreLine=`<div class="tdScore"><small>点数</small>${fmt(G.score)}${isBest?'<em>自己ベスト！</em>':`<i>ベスト ${fmt(old.score)}</i>`}</div>`;
+  const endl=ENDLESS&&!win;
+  RESULT={win,stars,score:Math.round(G.score),isBest,best:isBest?Math.round(G.score):old.score,endless:ENDLESS,wave:G.wave+1,
+    title:endl?`第${G.wave+1}波まで耐えた`:win?'守り抜いた！':'結界が破られた…'};
+  const rows=[['倒した魔物',`${G.kills}体`,G.sc.kill],['最大コンボ',`${G.maxCombo}`,G.sc.combo],['到達した波',ENDLESS?`第${G.wave+1}波`:`${Math.min(G.wave+1,WAVES.length)}／${WAVES.length}`,null],['無傷の波',`${G.perfect}回`,G.sc.perfect],['早めに呼んだ',`${G.early}回`,G.sc.early]]
+    .concat(win?[['残った結界',`${G.lives}／${G.maxLives}`,G.sc.lives],['守り抜いた','',G.sc.clear]]:[['残った結界',`0／${G.maxLives}`,null]]);
   const nextUrl=next&&next.url?next.url+'&diff='+DK:null;
-  $('tdEndBox').className='tdBox mc'+(win?'':' lose');
-  if(ENDLESS&&!win) $('tdEndBox').innerHTML=`<p class="k">${MAP.name}・無限モード・${D.name}</p><h2>第${G.wave+1}波まで耐えた</h2>${scoreLine}${tbl}
-    <div class="acts"><button class="go" id="tdShare">結果を画像にする</button><div class="row2"><button id="tdAgain">もう一度</button><a href="${HOME}#stages">ステージ選び</a></div></div>`;
-  else if(win) $('tdEndBox').innerHTML=`<p class="k">${MAP.name}・${D.name}</p><h2>守り抜いた！</h2><div class="tdStars">${st}</div>${scoreLine}${tbl}
-    ${stars<3?`<p class="tdHint">★3：結界を${Math.ceil(G.maxLives*.85)}以上残し、${fmt(PAR*D.score*3)}点以上</p>`:''}${next&&!next.url?`<p class="tdHint">次の第${STAGE_I+2}ステージ「${next.name}」は準備中です</p>`:''}
-    <div class="acts">${nextUrl?`<a class="go" href="${nextUrl}">次へ：${next.name}</a>`:''}<button ${nextUrl?'':'class="go"'} id="tdEndless">このまま無限モードへ</button><button id="tdShare">結果を画像にする</button><div class="row2"><button id="tdAgain">もう一度</button><a href="${HOME}#stages">ステージ選び</a></div></div>`;
-  else $('tdEndBox').innerHTML=`<p class="k">${MAP.name}・${D.name}</p><h2>結界が破られた…</h2>${scoreLine}${tbl}<ul><li>第<b>${G.wave+1}</b>波まで守った</li><li>道が合わさる所に塔を集め、軍旗で強くしよう。霊体には魔法、空には弓。困ったら凍風と援軍で時間を稼ごう。</li></ul>
-    <div class="acts"><button class="go" id="tdAgain">もう一度</button><button id="tdShare">結果を画像にする</button><a href="${HOME}#stages">ステージ選び</a></div>`;
-  $('tdEnd').hidden=false; $('tdAgain').onclick=()=>restart(); $('tdShare').onclick=shareCard;
-  const ce=$('tdEndless'); if(ce) ce.onclick=()=>{ ENDLESS=true; G.over=false; G.nextT=8; G.spawnDone=true; $('tdEnd').hidden=true; toast('無限モード！ どこまで耐えられるか'); updUI(true); };
+  /* 下のボタン3つ（1つ目が紫の主ボタン） */
+  let btns;
+  if(win&&!ENDLESS) btns=[nextUrl?{t:`次へ：${next.name}`,href:nextUrl}:{t:'このまま無限モードへ',id:'tdEndless'},nextUrl?{t:'このまま無限モードへ',id:'tdEndless'}:{t:'もう一度',id:'tdAgain'},{t:'ステージ選び',href:HOME+'#stages'}];
+  else btns=[{t:'もう一度',id:'tdAgain'},{t:'結果を画像にする',id:'tdShare'},{t:'ステージ選び',href:HOME+'#stages'}];
+  const links=[]; if(win&&!ENDLESS){ if(nextUrl) links.push('<button id="tdAgain">もう一度</button>'); links.push('<button id="tdShare">結果を画像にする</button>'); }
+  const hint=win&&!ENDLESS&&stars<3?`★3：結界${Math.ceil(G.maxLives*.85)}以上・${fmt(PAR*D.score*3)}点以上`:next&&!next.url&&win?`次の「${next.name}」は準備中`:'';
+  $('tdEnd').innerHTML=`<div class="tdRes mc${win?'':' lose'}" style="background-image:url('${RES_BG}')">
+    <div class="rT"><span>${RESULT.title}</span></div>
+    <div class="rA"><p class="rk">${MAP.name}・${D.name}${ENDLESS?'・無限モード':''}</p>
+      ${win&&!ENDLESS?`<div class="rS">${'★'.repeat(stars)}<s>${'★'.repeat(3-stars)}</s></div>`:''}
+      <div class="rP"><small>点数</small>${fmt(G.score)}</div>
+      <p class="rB">${isBest?'<em>自己ベスト更新！</em>':`自己ベスト ${fmt(old.score)}`}</p></div>
+    <div class="rC"><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]==null?'':fmt(r[2])}</td></tr>`).join('')}<tr class="d"><td>難易度 ${D.name}</td><td></td><td>×${D.score}</td></tr></table>
+      ${hint?`<p class="rH">${hint}</p>`:''}</div>
+    ${links.length?`<div class="rL">${links.join('<i>・</i>')}</div>`:''}
+    ${btns.map((b,i)=>b.href?`<a class="rBt b${i}" href="${b.href}">${b.t}</a>`:`<button class="rBt b${i}" id="${b.id}">${b.t}</button>`).join('')}
+  </div>`;
+  $('tdEnd').hidden=false;
+  const on=(id,f)=>{ const e=$(id); if(e) e.onclick=f; };
+  on('tdAgain',()=>restart()); on('tdShare',shareCard);
+  on('tdEndless',()=>{ ENDLESS=true; G.over=false; G.nextT=8; G.spawnDone=true; $('tdEnd').hidden=true; toast('無限モード！ どこまで耐えられるか'); updUI(true); });
   snd(win?'win':'lose'); }
-/* 結果の画像（共有・保存用） */
-function shareCard(){ const R=RESULT,c=document.createElement('canvas'); c.width=1080; c.height=1350; const g=c.getContext('2d');
-  const gr=g.createLinearGradient(0,0,0,1350); gr.addColorStop(0,'#0b0820'); gr.addColorStop(.55,'#2a1a5a'); gr.addColorStop(1,'#7a4a8a'); g.fillStyle=gr; g.fillRect(0,0,1080,1350);
-  try{ const snap=renderer.domElement; g.globalAlpha=.35; const s=Math.max(1080/snap.width,620/snap.height); g.drawImage(snap,(1080-snap.width*s)/2,160,snap.width*s,snap.height*s); g.globalAlpha=1; }catch(e){}
-  g.fillStyle='rgba(10,8,24,.55)'; g.fillRect(60,120,960,1110);
-  g.strokeStyle='#e2b54a'; g.lineWidth=4; g.strokeRect(60,120,960,1110);
-  g.textAlign='center'; g.fillStyle='#e6d3ff'; g.font='600 40px "Hiragino Mincho ProN","Yu Mincho",serif'; g.fillText('世界さんぽディフェンス',540,210);
-  g.fillStyle='#fff'; g.font='800 78px "Hiragino Mincho ProN","Yu Mincho",serif'; g.fillText(MAP.name,540,320);
-  g.fillStyle='#d9c8ff'; g.font='600 40px sans-serif'; g.fillText(`${D.name}${R.endless?'・無限モード':''}　${R.endless?`第${R.wave}波まで`:R.win?'守り抜いた！':`第${R.wave}波で陥落`}`,540,390);
-  if(!R.endless&&R.win){ g.font='90px sans-serif'; g.fillStyle='#ffd24a'; g.fillText('★'.repeat(R.stars),540,510); g.fillStyle='#4a4366'; }
-  g.fillStyle='#ffe9a8'; g.font='800 150px sans-serif'; g.fillText(fmt(R.score),540,700); g.font='600 44px sans-serif'; g.fillStyle='#fff'; g.fillText('点',540,770);
-  if(R.isBest){ g.fillStyle='#ff8a5a'; g.font='800 46px sans-serif'; g.fillText('自己ベスト更新！',540,850); }
-  g.fillStyle='#efe8f6'; g.font='500 38px sans-serif'; const L=[`倒した魔物 ${G.kills}　最大コンボ ${G.maxCombo}`,`無傷の波 ${G.perfect}　結界 ${Math.max(0,G.lives)}／${G.maxLives}`];
-  L.forEach((t,i)=>g.fillText(t,540,960+i*60)); g.font='400 30px sans-serif'; g.fillStyle='#cdbaf5'; g.fillText(new Date().toLocaleDateString('ja-JP')+'　32miya.github.io/defence-castle/world/',540,1170);
+/* 結果の画像（共有・保存用）。結果画面と同じ背景と並び */
+function shareCard(){ const R=RESULT,W=1080,H=1620,c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  if(resImg.complete&&resImg.naturalWidth) g.drawImage(resImg,0,0,W,H); else { g.fillStyle='#1a1438'; g.fillRect(0,0,W,H); }
+  const M='"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif', S='"Hiragino Sans","Noto Sans JP",sans-serif';
+  const txt=(t,x,y,f,col,al)=>{ g.font=f; g.fillStyle=col; g.textAlign=al||'center'; g.shadowColor='rgba(0,0,0,.7)'; g.shadowBlur=8; g.fillText(t,x,y); g.shadowBlur=0; };
+  txt(R.title,W/2,H*.112,`800 ${R.title.length>8?52:62}px ${M}`,R.win||R.endless?'#fff3cc':'#ffc0c0');
+  txt(`${MAP.name}・${D.name}${R.endless?'・無限モード':''}`,W/2,H*.175,`600 40px ${M}`,'#e6d3ff');
+  if(R.win&&!R.endless){ txt('★'.repeat(R.stars),W/2-(3-R.stars)*42,H*.235,`86px ${S}`,'#ffd24a'); if(R.stars<3) txt('★'.repeat(3-R.stars),W/2+R.stars*42,H*.235,`86px ${S}`,'#4a4366'); }
+  txt('点数',W/2,H*.27,`600 30px ${S}`,'#e6d3ff'); txt(fmt(R.score),W/2,H*.335,`800 128px ${S}`,'#ffe9a8');
+  txt(R.isBest?'自己ベスト更新！':`自己ベスト ${fmt(R.best)}`,W/2,H*.37,`700 36px ${S}`,R.isBest?'#ff9a6a':'#d9c8ff');
+  const rows=[['倒した魔物',`${G.kills}体`],['最大コンボ',`${G.maxCombo}`],['到達した波',R.endless?`第${R.wave}波`:`${Math.min(R.wave,WAVES.length)}／${WAVES.length}`],['無傷の波',`${G.perfect}回`],['残った結界',`${Math.max(0,G.lives)}／${G.maxLives}`],['難易度',`${D.name}（点×${D.score}）`]];
+  rows.forEach((r,i)=>{ const y=H*.445+i*H*.036; txt(r[0],W*.2,y,`500 38px ${S}`,'#efe8f6','left'); txt(r[1],W*.8,y,`700 40px ${S}`,'#ffe9a8','right'); });
+  txt(new Date().toLocaleDateString('ja-JP'),W/2,H*.665,`400 28px ${S}`,'#cdbaf5');
+  txt('世界さんぽディフェンス',W/2,H*.773,`800 46px ${M}`,'#fff3cc');
+  txt('32miya.github.io/defence-castle/world/',W/2,H*.853,`500 30px ${S}`,'#e6e9f5');
+  txt('名所に押し寄せる魔物を迎え撃て',W/2,H*.918,`600 32px ${M}`,'#e6e9f5');
   c.toBlob(async b=>{ const f=new File([b],`sekai-defense-${MAP.id}.png`,{type:'image/png'});
     try{ if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],text:`世界さんぽディフェンス ${MAP.name}（${D.name}）${fmt(R.score)}点`}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
     const u=URL.createObjectURL(b),ov=document.createElement('div'); ov.className='tdOv'; ov.style.zIndex=60; ov.innerHTML=`<div class="tdBox mc"><p class="k">長押しで画像を保存できます</p><img src="${u}" style="width:100%;border-radius:10px"><div class="acts"><a class="go" href="${u}" download="sekai-defense-${MAP.id}.png">保存する</a><button>閉じる</button></div></div>`; root.appendChild(ov); ov.querySelector('button').onclick=()=>ov.remove(); },'image/png'); }
+
 
 /* ================= 毎フレーム ================= */
 let fpsN=0,fpsT=0,fpsV=0;

@@ -131,3 +131,35 @@ table.tdSc{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0;fon
 table.tdSc td{padding:3px 4px;border-bottom:1px solid rgba(226,214,255,.1);text-align:left}
 table.tdSc td:nth-child(2){opacity:.8}table.tdSc td:last-child{text-align:right;font-weight:700;color:#ffe9a8;font-variant-numeric:tabular-nums}
 table.tdSc tr.d td{color:#d9c8ff;border:none}
+/* 結果画面（背景テンプレートの枠に合わせて、幅に対する割合で置く） */
+#tdEnd{padding:10px}
+.tdRes{position:relative;width:min(96vw,calc((100vh - 20px)*.6667),560px);aspect-ratio:2/3;background-size:100% 100%;background-repeat:no-repeat;container-type:inline-size;animation:tdIn2 .45s ease-out;flex:none}
+.tdRes>*{position:absolute;left:0;right:0;text-align:center}
+.tdRes .rT{top:6.6%;height:6.4%;left:19%;right:19%;display:flex;align-items:center;justify-content:center}
+.tdRes .rT span{font-size:6.4cqw;font-weight:800;letter-spacing:.12em;color:#fff3cc;text-shadow:0 2px 0 #000,0 0 14px rgba(226,181,74,.55);white-space:nowrap}
+.tdRes.lose .rT span{color:#ffc4c4;text-shadow:0 2px 0 #000,0 0 14px rgba(220,60,80,.6)}
+.tdRes .rA{top:14%;height:25%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3cqw}
+.tdRes .rk{margin:0;font-size:3.3cqw;color:#e6d3ff;text-shadow:0 1px 3px #000;letter-spacing:.06em}
+.tdRes .rS{font-size:6.6cqw;letter-spacing:.12em;color:#ffd24a;text-shadow:0 0 14px rgba(255,200,60,.7),0 2px 0 #000;line-height:1.05}
+.tdRes .rS s{color:#4a4366;text-decoration:none;text-shadow:none}
+.tdRes .rP{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:10.5cqw;font-weight:800;color:#ffe9a8;line-height:1;text-shadow:0 3px 0 #000,0 0 22px rgba(226,181,74,.55);font-variant-numeric:tabular-nums}
+.tdRes .rP small{display:block;font-size:2.6cqw;letter-spacing:.4em;color:#e6d3ff;font-weight:600;margin-bottom:.4cqw}
+.tdRes .rB{margin:0;font-size:3.4cqw;color:#d9c8ff;text-shadow:0 1px 3px #000}
+.tdRes .rB em{font-style:normal;color:#ff9a6a;font-weight:800;letter-spacing:.1em}
+.tdRes .rC{top:40.6%;height:28%;left:12.5%;right:12.5%;display:flex;flex-direction:column;justify-content:center;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.tdRes table{width:100%;border-collapse:collapse;font-size:3.05cqw;line-height:1.3}
+.tdRes td{padding:.25cqw 1cqw;border-bottom:1px solid rgba(226,214,255,.13);text-align:left;color:#efe8f6;text-shadow:0 1px 2px #000}
+.tdRes td:nth-child(2){color:#fff;font-weight:700;text-align:right}
+.tdRes td:last-child{text-align:right;font-weight:700;color:#ffe9a8;font-variant-numeric:tabular-nums;width:24%}
+.tdRes tr.d td{color:#d9c8ff;border:none}
+.tdRes .rH{margin:.6cqw 0 0;font-size:2.7cqw;color:#d9c8ff;text-shadow:0 1px 2px #000}
+.tdRes .rL{top:69.2%;height:4%;left:20%;right:20%;display:flex;align-items:center;justify-content:center;font-size:3.1cqw;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.tdRes .rL button{background:none;border:none;color:#ffe08a;text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:700;padding:.6cqw 1.5cqw;cursor:pointer;text-shadow:0 1px 2px #000}
+.tdRes .rL i{font-style:normal;color:#8f80b8}
+.tdRes .rBt{left:22%;right:22%;display:flex;align-items:center;justify-content:center;background:transparent;border:none;color:#fff;font:inherit;font-weight:800;font-size:4.4cqw;letter-spacing:.08em;text-decoration:none;text-shadow:0 2px 3px rgba(0,0,0,.75);cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;border-radius:3cqw}
+.tdRes .rBt:active{background:rgba(255,255,255,.12)}
+.tdRes .b0{top:73.4%;height:5.6%;font-size:4.8cqw;color:#fff8e0}
+.tdRes .b1{top:80.8%;height:4.8%}
+.tdRes .b2{top:87.3%;height:4.8%}
+#td .tdRes .rBt{font-weight:800;font-size:4.4cqw;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+#td .tdRes .b0{font-size:4.8cqw}
