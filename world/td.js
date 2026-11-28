@@ -431,7 +431,7 @@ function kill(e){ const d=e.d; e.dead=true; const gg=Math.round(d.gold*GOLD_MUL*
   if(G.combo>=5&&G.combo%5===0){ comboShow(); sndLim('combo',200); }
   popGold(e,gg); addFx(e.x,e.y+.5,e.z,e.el?'#ffd04a':'#ffe08a',.35,1,d.boss?9:e.el?5:3); sndLim('coin',60);
   if(d.split) for(let i=0;i<d.split;i++){ const c=spawn('slimelet',e.r,{},Math.max(0,e.s-1-i*1.5)); if(c){ c.off=e.off+(i?1:-1)*.9; c.k=0; routePos(c.r,c.s,c); } }
-  if(d.boss){ banner(d.name+'を倒した！'); shake=.6; } }
+  if(d.boss){ banner(d.name+'を倒した！','',true); shake=.6; } }
 function addFx(x,y,z,col,dur,r0,r1,puff){ if(fx.length>86) fx.shift(); fx.push({x,y,z,col:new THREE.Color(col),t:0,dur,r0,r1,puff:!!puff}); }
 
 /* 大将の行動 */
@@ -527,7 +527,7 @@ function callWave(early){ if(G.over||(!ENDLESS&&G.wave>=WAVES.length-1)) return;
   for(const [type,n,route,gap,delay,opt] of W.q){ const cnt=waveCount(type,n,route); for(let i=0;i<cnt;i++) G.queue.push({type,route:route==='g1'&&GROUND.length>2?'g'+(1+i%(GROUND.length-1)):route,opt,at:G.t+(delay||0)+i*gap*(route==='air'&&AIR_MUL>1?1/AIR_MUL:1)}); }
   if(!G.queue.length) G.spawnDone=true;
   const boss=W.q.find(q=>EN[q[0]].boss);
-  banner(`第${G.wave+1}波「${W.name}」`,boss?EN[boss[0]].name+'が来る！':W.kind==='calm'?'静かな波。いまのうちに備えよう':W.kind==='rush'?'休みなく押し寄せる！':W.kind==='elite'?'光る精鋭がまじっている':waveText(G.wave)); snd('wave'); updUI(true); }
+  banner(`第${G.wave+1}波「${W.name}」`,boss?EN[boss[0]].name+'が来る！':W.kind==='calm'?'静かな波。いまのうちに備えよう':W.kind==='rush'?'休みなく押し寄せる！':W.kind==='elite'?'光る精鋭がまじっている':waveText(G.wave),!!boss); snd('wave'); updUI(true); }
 function waveCount(t,n,r){ return EN[t].boss?n:Math.max(1,Math.round(n*CNT_MUL*D.cnt*(r==='air'?AIR_MUL:1))); }
 function routeName(k){ if(k==='g1'&&GROUND.length>2) return GROUND.slice(1).map(r=>r.name).join('・'); const r=routeOf(k); return r?r.name:''; }
 const FACE=k=>BASE+'img/foe/'+(k==='slimelet'?'slime':k)+'.webp';
@@ -691,6 +691,7 @@ const ICON={
   mine:'<svg viewBox="0 0 32 32" fill="currentColor"><path d="M3 26 10 9l7 6 4-5 8 16z" opacity=".7"/><path d="M11 26v-8h8v8z" fill="#140f26"/><circle cx="23" cy="25" r="4" fill="#ffd040"/><circle cx="27" cy="27" r="2.6" fill="#ffd040"/></svg>',
   wall:'<svg viewBox="0 0 32 32" fill="currentColor"><path d="M2 12h4V9h3v3h4V9h6v3h4V9h3v3h4v16H2z"/><path d="M2 17h28M2 22h28M9 12v5M23 12v5M16 17v5M6 22v6M26 22v6" stroke="#140f26" stroke-width="1.2"/></svg>'
 };
+const TWI=(k,br)=>`<img class="twi" src="${BASE}img/tw/${k}${br&&k!=='mine'?'-'+br:''}.webp" alt="">`;
 const SVG_COIN='<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f0c040" stroke="#a87a10"/><path d="M8 4v8M5.8 6.2h4.4" stroke="#a87a10" stroke-width="1.4"/></svg>';
 const SVG_GEM='<svg viewBox="0 0 16 16"><path d="M8 1 14 7 8 15 2 7z" fill="#8fe3ff" stroke="#2a8ac0"/></svg>';
 const SVG_STAR='<svg viewBox="0 0 16 16"><path d="M8 1l2.1 4.6 5 .5-3.8 3.3 1.1 4.9L8 11.8 3.6 14.3l1.1-4.9L.9 6.1l5-.5z" fill="#ffd24a"/></svg>';
@@ -707,13 +708,13 @@ root.innerHTML=`
   <button class="tdRnd pe" id="tdRot" aria-label="回す">⟳</button></div></div>
 <div id="tdSheet" class="pe" hidden></div>
 <div id="tdToast"></div><div id="tdBanner"></div><div id="tdCenter"></div><div id="tdFoe" class="pe" hidden></div><div id="tdFlash"></div><div id="tdPops"></div>
-<div class="tdOv mc" id="tdIntro"><div class="tdBox"><p class="k">世界さんぽディフェンス・第${STAGE_I+1}ステージ</p><h2>${MAP.name}</h2>
-  <p style="font-family:inherit">${MAP.intro||''}</p>
+<div class="tdOv mc" id="tdIntro"><div class="tdBrief" style="background-image:url('${BASE}img/brief-top.webp'),url('${BASE}img/brief-bot.webp'),url('${BASE}img/brief-mid.webp')"><div class="bT"><p class="k">世界さんぽディフェンス・第${STAGE_I+1}ステージ</p><h2>${MAP.name}</h2></div><div class="bP">
+  <p class="st">${MAP.intro||''}</p>
   <p class="k2">難易度</p><div class="tdTog tdDiff">${diffChips()}</div>
   <p class="k2">遊び方</p><div class="tdTog tdMode"><button data-mode="n" class="${ENDLESS?'':'on'}">10波を守る</button><button data-mode="e" class="${ENDLESS?'on':''}" ${CLEARED?'':'disabled'}>無限モード${CLEARED?'':'<small>クリアで解放</small>'}</button></div>
   ${foeList?`<p class="k2">このステージで初めて出る魔物</p><ul class="foes">${foeList}</ul>`:''}
   <p class="k2" id="tdBest"></p>
-  <div class="acts"><button class="go" id="tdGo">配置をはじめる</button><a href="${HOME}#stages">ステージ選び</a></div></div></div>
+  </div><button class="bGo" id="tdGo">配置をはじめる</button><a class="bBk" href="${HOME}#stages">ステージ選び</a></div></div>
 <div class="tdOv" id="tdMenu" hidden><div class="tdBox mc"><p class="k">一時停止</p><h2>作戦会議</h2>
   <div class="tdTog"><button id="tdSnd">音</button><button id="tdLt">軽い画質</button></div>
   <ul class="tips"><li>金色の輪に塔を建て、Lv3で二つの道から一つを選ぶ。<b>軍旗の塔</b>は近くの塔を強くし、<b>金鉱</b>は波ごとに金貨を生む</li><li>塔をタップすると<b>狙う相手</b>を変えられる。回復僧は「固い敵」でまっ先に</li><li>波を<b>早めに呼ぶ</b>・<b>1体も通さない</b>・<b>続けて倒す（コンボ）</b>と点が増える。貯めた金貨には利子がつく</li></ul>
@@ -723,7 +724,7 @@ ${BENCH?'<div id="tdFps"></div>':''}`;
 document.body.appendChild(root);
 const touch=document.createElement('div'); touch.id='tdTouch'; document.body.appendChild(touch);
 root.addEventListener('pointerdown',unlockAudio);
-{ const l=document.createElement('link'); l.rel='stylesheet'; l.href=BASE+'td.css?v=4'; document.head.appendChild(l); }
+{ const l=document.createElement('link'); l.rel='stylesheet'; l.href=BASE+'td.css?v=5'; document.head.appendChild(l); }
 /* さんぽの画面（地図・ボタン・案内）は隠す */
 for(const el of [...document.body.children]){ if(el===root||el===touch||el.contains(renderer.domElement)||el.tagName==='SCRIPT'||el.tagName==='STYLE'||el.tagName==='LINK') continue; el.style.display='none'; }
 touch.addEventListener('pointerdown',onDown); addEventListener('pointermove',onMove); addEventListener('pointerup',onUp); addEventListener('pointercancel',onUp);
@@ -746,7 +747,7 @@ function select(s){ SEL=s; const sh=$('tdSheet'); if(s) refreshSheet.k=sheetKey(
   const coin=c=>`${SVG_COIN.replace('<svg','<svg style="width:12px;height:12px;vertical-align:-1px"')} ${c}`;
   if(!t){ const types=s.wall?['wall']:TW_ORDER;
     sh.innerHTML=`<h3 class="mc">${s.wall?'道をふさぐ':'塔を建てる'}<button class="x" data-x>✕</button></h3><div class="tdCards${s.wall?' one':''}">`+types.map(k=>{ const T=TW[k],L=T.lv[0];
-      return `<button class="tdCard" data-b="${k}" data-cost="${L.cost}" ${G.gold<L.cost?'disabled':''}>${ICON[k]}<b class="mc">${T.name}</b><small>${T.desc}</small>${T.good?`<em>◎${T.good}</em>`:''}<span class="c">${coin(L.cost)}</span></button>`; }).join('')+'</div>';
+      return `<button class="tdCard" data-b="${k}" data-cost="${L.cost}" ${G.gold<L.cost?'disabled':''}>${TWI(k)}<b class="mc">${T.name}</b><small>${T.desc}</small>${T.good?`<em>◎${T.good}</em>`:''}<span class="c">${coin(L.cost)}</span></button>`; }).join('')+'</div>';
     showRange(s,s.wall?0:TW.archer.lv[0].range,true); }
   else { const T=TW[t.type],L=TS(t),dead=t.type==='wall'&&t.hp<=0;
     let stat='';
@@ -760,9 +761,9 @@ function select(s){ SEL=s; const sh=$('tdSheet'); if(s) refreshSheet.k=sheetKey(
     if(dead) act=`<button class="up" data-rep data-cost="${Math.round(t.spent*.35)}" ${G.gold<Math.round(t.spent*.35)?'disabled':''}>建て直す<small>${Math.round(t.spent*.35)}</small></button>`;
     else if(t.type==='wall'){ const c=nextCost(t); act=c?`<button class="up" data-up data-cost="${c}" ${G.gold<c?'disabled':''}>強化<small>${c}　耐久→${T.lv[t.lv+1].hp}</small></button>`:'<button disabled>最大まで強化</button>'; if(t.hp<t.max) act+=`<button data-rep data-cost="${Math.round(t.spent*.35)}" ${G.gold<Math.round(t.spent*.35)?'disabled':''}>修理<small>${Math.round(t.spent*.35)}</small></button>`; }
     else if(t.lv===0){ const c=nextCost(t),N=T.lv[1]; act=`<button class="up" data-up data-cost="${c}" ${G.gold<c?'disabled':''}>強化 Lv2<small>${c}　${N.dmg?'威力→'+N.dmg:N.inc?'金貨→'+N.inc:'威力+'+Math.round(N.buff*100)+'%'}</small></button>`; }
-    else if(t.lv===1) act=['a','b'].map(k=>{ const B=T.br[k]; return `<button class="up br" data-br="${k}" data-cost="${B.cost}" ${G.gold<B.cost?'disabled':''}><b>${B.name}</b><small>${B.cost}　${B.desc}</small></button>`; }).join('');
+    else if(t.lv===1) act=['a','b'].map(k=>{ const B=T.br[k]; return `<button class="up br" data-br="${k}" data-cost="${B.cost}" ${G.gold<B.cost?'disabled':''}>${TWI(t.type,k)}<span><b>${B.name}</b><small>${B.cost}　${B.desc}</small></span></button>`; }).join('');
     else act='<button disabled>最大まで強化</button>';
-    sh.innerHTML=`<h3 class="mc">${tname(t)}　Lv${t.lv+1}${dead?'（壊れている）':''}<button class="x" data-x>✕</button></h3><div class="tdInfo">${ICON[t.type]}<div class="st">${stat}</div></div>${modes}
+    sh.innerHTML=`<h3 class="mc">${tname(t)}　Lv${t.lv+1}${dead?'（壊れている）':''}<button class="x" data-x>✕</button></h3><div class="tdInfo">${TWI(t.type,t.br)}<div class="st">${stat}</div></div>${modes}
       ${t.lv===1&&t.type!=='wall'?'<p class="tdHint">Lv3は二つの道のどちらか一つ（あとから変えられない）</p>':''}<div class="tdAct">${act}<button class="sell" data-sell>売る<small>+${Math.round(t.spent*(dead?.3:.7))}</small></button></div>`;
     showRange(s,t.type==='wall'||t.type==='mine'?0:L.range*(t.type==='banner'?1:1+t.reach)); }
   sh.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ if(buildTower(s,b.dataset.b)) select(s); });
@@ -775,7 +776,7 @@ function select(s){ SEL=s; const sh=$('tdSheet'); if(s) refreshSheet.k=sheetKey(
 function sheetKey(s){ const t=s.tower; return [s.i,t?t.type+t.lv+(t.br||''):'',!!(t&&t.type==='wall'&&t.hp<=0),!!(t&&t.type==='wall'&&t.hp<t.max),!!(t&&t.stun>0)].join(','); }
 function showRange(s,r,preview){ if(!r){ rangeG.visible=false; return; } rangeG.visible=true; rangeG.position.set(s.x,s.y+.3,s.z); rangeG.scale.set(r,1,r); rangeRing.material.color.set(preview?'#a8e0ff':s.tower&&s.tower.type==='banner'?'#ffb060':'#ffe08a'); rangeFill.material.color.copy(rangeRing.material.color); }
 let toastT=0; function toast(t){ const el=$('tdToast'); el.textContent=t; el.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>el.style.opacity=0,2600); }
-let banT=0; function banner(a,b){ const el=$('tdBanner'); el.innerHTML=`<span class="mc">${a}</span>${b?`<small>${b}</small>`:''}`; el.style.opacity=1; clearTimeout(banT); banT=setTimeout(()=>el.style.opacity=0,2600); }
+let banT=0; function banner(a,b,boss){ const el=$('tdBanner'); el.className=boss?'boss':''; el.innerHTML=`<div class="rb"><span class="mc">${a}</span></div>${b?`<small>${b}</small>`:''}`; el.style.opacity=1; clearTimeout(banT); banT=setTimeout(()=>el.style.opacity=0,2600); }
 let cenT=0; function popCenter(t){ const el=$('tdCenter'); el.textContent=t; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); clearTimeout(cenT); cenT=setTimeout(()=>el.classList.remove('go'),1600); }
 function comboShow(){ const el=$('tdCombo'); el.innerHTML=`<b>${G.combo}</b>コンボ <small>×${(1+Math.min(G.combo,30)*.04).toFixed(2)}</small>`; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
 function flash(col){ const el=$('tdFlash'); el.style.background=col; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
@@ -824,6 +825,8 @@ let RESULT=null;
 /* 結果画面の背景（城と金の枠。上＝勝敗、中＝点数と記録、下＝ボタン3つ） */
 const RES_BG=BASE+'img/result-bg.webp';
 const resImg=new Image(); resImg.src=RES_BG;
+['archer','catapult','mage','banner','mine','wall'].forEach(k=>['',...(k==='mine'||k==='wall'?[]:['a','b'])].forEach(b=>{ const i=new Image(); i.src=`${BASE}img/tw/${k}${b?'-'+b:''}.webp`; }));
+['rib','rib-boss','brief-top','brief-mid','brief-bot'].forEach(n=>{ const i=new Image(); i.src=BASE+'img/'+n+'.webp'; });
 Object.keys(EN).forEach(k=>{ if(k!=='slimelet'){ const i=new Image(); i.src=FACE(k); } });
 function finish(win){ G.over=true; G.paused=false; select(null); G.arm=null;
   if(win){ const lb=Math.round(G.lives*300*D.score), cb=Math.round(3000*D.score); G.score+=lb+cb; G.sc.lives=lb; G.sc.clear=cb; }
@@ -905,7 +908,7 @@ renderIntro(); updUI(true); renderTogs();
 if(BENCH){ $('tdIntro').hidden=true; G.started=true; G.wave=0; G.spawnDone=true; G.gold=99999; for(const s of SLOTS) if(!s.wall) buildTower(s,TW_ORDER[s.i%3]); }
 window.SekaiTD={ready:true,frame,map:MAP,G,lightInfo:LI,
   /* 調べもの用 */
-  debug:{enemies,towers,SLOTS,ROUTES,spawn,build:(i,k)=>buildTower(SLOTS[i],k),upgrade:(i,br)=>upgrade(SLOTS[i].tower,br),wave:()=>callWave(false),ice:castIce,knights:g=>castKnights(g),meteor:g=>castMeteor(g),
+  debug:{enemies,towers,SLOTS,ROUTES,spawn,select:i=>select(SLOTS[i]),build:(i,k)=>buildTower(SLOTS[i],k),upgrade:(i,br)=>upgrade(SLOTS[i].tower,br),wave:()=>callWave(false),ice:castIce,knights:g=>castKnights(g),meteor:g=>castMeteor(g),
     setDiff:k=>{ DK=k; resetForDiff(); renderIntro(); },setEndless:v=>{ ENDLESS=v; },PAR,waves:WAVES,
     run:(sec,h)=>{ h=h||1/30; for(let t=0;t<sec&&!G.over;t+=h) step(h); return {wave:G.wave,lives:G.lives,gold:G.gold,enemies:enemies.length,over:G.over,kills:G.kills,score:Math.round(G.score)}; },cam:camT,start:()=>{ $('tdIntro').hidden=true; resetForDiff(); }}};
 })();

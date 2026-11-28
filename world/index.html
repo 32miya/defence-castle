@@ -14,20 +14,16 @@ html,body{margin:0;height:100%;background:#0d0a1c;color:var(--tx);font:500 14px/
 body{overflow:hidden;-webkit-user-select:none;user-select:none}
 button,a{font:inherit;color:inherit}
 .mc{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
-/* 背景: 月夜の城と竜（このゲームのために描いた影絵） */
-.sky{position:fixed;inset:0;background:linear-gradient(180deg,#07061a 0%,#1a1440 38%,#3d2a6e 62%,#7a4a8a 78%,#c27a7a 90%)}
-.stars{position:fixed;inset:0;background-image:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 8%,#dfe,transparent),radial-gradient(1.5px 1.5px at 44% 22%,#fff,transparent),radial-gradient(1px 1px at 63% 12%,#fff,transparent),radial-gradient(1px 1px at 79% 26%,#eef,transparent),radial-gradient(1.5px 1.5px at 91% 9%,#fff,transparent),radial-gradient(1px 1px at 7% 35%,#fff,transparent),radial-gradient(1px 1px at 55% 33%,#fff,transparent),radial-gradient(1px 1px at 86% 40%,#fff,transparent),radial-gradient(1px 1px at 35% 41%,#ddf,transparent);animation:tw 5s ease-in-out infinite alternate}
-@keyframes tw{to{opacity:.55}}
-.moon{position:fixed;right:12%;top:9%;width:24vmin;height:24vmin;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fffbe8 0%,#f3e7c0 45%,#d8c890 70%);box-shadow:0 0 60px 18px rgba(255,240,200,.28)}
-#bg{position:fixed;inset:0;z-index:0}
-#bg svg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:max(100%,900px);height:auto}
-#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 0%,rgba(8,5,18,.3) 55%,rgba(6,4,14,.85) 100%)}
-.drag{animation:fly 16s linear infinite}
-@keyframes fly{from{transform:translate(-160px,30px)}to{transform:translate(1060px,-40px)}}
+/* 背景: 月夜の城と竜（Geminiで作ったタイトル絵） */
+#bg{position:fixed;inset:0;z-index:0;background:#0d0a1c url(img/title.webp) 62% top/cover no-repeat}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,4,14,.25) 0%,transparent 22%,transparent 50%,rgba(6,4,14,.55) 78%,rgba(6,4,14,.8) 100%);transition:background .4s}
+body.sub #bg::after{background:rgba(6,4,14,.6)}
 .scr{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);overflow:auto}
 .scr[hidden]{display:none}
 /* タイトル */
-#title{flex-direction:column;text-align:center;gap:14px}
+#title{flex-direction:column;justify-content:flex-start;text-align:center;gap:12px}
+#title .logo{margin-top:2vh}
+#title .lead{margin-top:auto}
 .logo{position:relative;padding:4px 18px 10px;animation:in 1s ease-out}
 .logo small{display:block;color:#d9c8ff;font-size:13px;letter-spacing:.55em;padding-left:.55em;margin-bottom:8px;text-shadow:0 1px 4px #000}
 .logo h1{margin:0;color:#f6ecff;font-weight:800;line-height:1.15;text-shadow:0 3px 0 #000,0 0 30px rgba(141,107,216,.75)}
@@ -61,7 +57,7 @@ button,a{font:inherit;color:inherit}
 .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px} .act .btn{flex:1;min-width:110px}
 .tw{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:6px 0}
 .tw div{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--ln);font-size:12px;line-height:1.5}
-.tw svg{width:30px;height:30px;flex:none;color:#e9dcff}
+.tw img{width:40px;height:40px;flex:none;border-radius:50%;box-shadow:0 0 0 1px #d9b46a}
 .tw b{display:block;font-size:13.5px;color:#ffd98a} .tw strong{color:#ffb070}
 .en{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0;font-size:12px}
 .en span{padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--ln)}
@@ -78,38 +74,7 @@ button,a{font:inherit;color:inherit}
 </style>
 </head>
 <body>
-<div class="sky"></div><div class="stars"></div><div class="moon"></div>
-<div id="bg" aria-hidden="true">
-<svg viewBox="0 0 900 520" preserveAspectRatio="xMidYMax meet">
-  <!-- 飛ぶ竜 -->
-  <g class="drag" fill="#140c22" opacity=".9"><g transform="translate(0 150) scale(.9)">
-    <path d="M0 22 C20 14 40 14 58 20 L76 16 L84 10 L86 18 L78 24 L58 28 C40 30 20 30 0 22Z"/>
-    <path d="M34 20 C30 0 18 -14 2 -18 C14 -8 18 2 20 10 C12 2 2 0 -8 2 C4 6 14 12 26 22Z"/>
-    <path d="M44 22 C52 4 66 -8 84 -10 C72 0 66 8 64 14 C72 8 82 8 92 10 C80 14 66 18 52 24Z"/>
-    <path d="M0 22 L-26 30 L-14 22 L-30 18Z"/></g></g>
-  <!-- 遠くの山 -->
-  <path d="M0 390 L110 330 L200 365 L300 300 L410 352 L500 316 L610 362 L700 322 L800 356 L900 318 L900 520 L0 520Z" fill="#2a1f4a" opacity=".75"/>
-  <path d="M0 420 L140 380 L250 410 L360 372 L490 412 L620 380 L740 408 L900 372 L900 520 L0 520Z" fill="#1e1638"/>
-  <!-- 岩山と城（尖塔・城壁・円塔） -->
-  <path d="M150 520 Q260 440 350 410 L560 404 Q680 430 780 520Z" fill="#150f28"/>
-  <g fill="#0f0a1e">
-    <rect x="352" y="352" width="200" height="56"/>
-    <g><rect x="340" y="340" width="10" height="14"/><rect x="362" y="340" width="10" height="14"/><rect x="384" y="340" width="10" height="14"/><rect x="530" y="340" width="10" height="14"/><rect x="552" y="340" width="10" height="14"/></g>
-    <rect x="412" y="262" width="78" height="96"/><path d="M404 266 L451 196 L498 266Z"/><rect x="448" y="168" width="6" height="30"/>
-    <rect x="370" y="292" width="34" height="66"/><path d="M364 296 L387 246 L410 296Z"/>
-    <rect x="500" y="300" width="30" height="58"/><path d="M494 304 L515 262 L536 304Z"/>
-    <rect x="320" y="322" width="36" height="88"/><path d="M314 326 L338 286 L362 326Z"/>
-    <rect x="552" y="316" width="40" height="94"/><path d="M546 320 L572 270 L598 320Z"/>
-  </g>
-  <path d="M451 168 l22 7 -22 7z" fill="#8a2a3a"/>
-  <!-- 窓あかり -->
-  <g fill="#ffcf7a" opacity=".9"><rect x="428" y="288" width="7" height="11" rx="3"/><rect x="448" y="288" width="7" height="11" rx="3"/><rect x="468" y="288" width="7" height="11" rx="3"/><rect x="440" y="318" width="8" height="12" rx="4"/><rect x="458" y="318" width="8" height="12" rx="4"/><rect x="383" y="312" width="6" height="9" rx="3"/><rect x="512" y="318" width="6" height="9" rx="3"/><rect x="568" y="340" width="7" height="10" rx="3"/><rect x="334" y="344" width="7" height="10" rx="3"/></g>
-  <!-- 手前の森と魔物の目 -->
-  <path d="M0 520 L0 468 Q80 446 150 470 Q230 490 300 520Z M900 520 L900 460 Q800 444 720 474 Q650 496 600 520Z" fill="#090614"/>
-  <g fill="#090614"><path d="M30 470 l18 -60 18 60z"/><path d="M80 474 l16 -52 16 52z"/><path d="M820 466 l18 -62 18 62z"/><path d="M770 472 l15 -50 15 50z"/></g>
-  <g fill="#ff4a5a"><circle cx="120" cy="488" r="2.2"/><circle cx="130" cy="488" r="2.2"/><circle cx="752" cy="492" r="2.2"/><circle cx="762" cy="492" r="2.2"/><circle cx="200" cy="500" r="1.8"/><circle cx="208" cy="500" r="1.8"/></g>
-</svg>
-</div>
+<div id="bg" aria-hidden="true"></div>
 
 <section class="scr" id="title">
   <div class="logo mc"><small>名城を守り抜け</small><h1><span class="l1">世界さんぽ</span><span class="l2">ディフェンス</span></h1></div>
@@ -137,12 +102,12 @@ button,a{font:inherit;color:inherit}
   <h2 class="mc">勝ち負け</h2><p>魔物は<b>闇の門</b>から現れ、決まった道を通って城の奥の<b>聖なる泉</b>をめざします。たどり着かれるたびに泉の結界が削れ、0になると負け。<b>全10波</b>を守り抜けば勝ちです。</p>
   <h2 class="mc">塔を建てる・強化する</h2><p>地面の<b>金色の輪（＋）</b>をタップして塔を選びます。建てた塔をタップすると強化・売却（7割が戻る）・<b>狙う相手</b>（先頭／固い敵／空優先／群れ）の切り替え。<b>Lv3は二つの道から一つを選ぶ</b>（あとから変えられません）。</p>
   <div class="tw">
-    <div><svg viewBox="0 0 32 32" fill="currentColor"><path d="M9 29h14l-2-17H11z"/><path d="M8 12h16v-3h-2v1.5h-2V9h-2v1.5h-4V9h-2v1.5h-2V9H8z"/><path d="M9 9 16 2l7 7z" opacity=".75"/></svg><span><b class="mc">弓の塔</b>速い・空も撃てる。Lv3：<strong>連射</strong>か<strong>狙撃</strong>（鎧を通す一撃）</span></div>
-    <div><svg viewBox="0 0 32 32" fill="currentColor"><circle cx="9" cy="25" r="3.2"/><circle cx="23" cy="25" r="3.2"/><path d="M5 20h22v3H5z"/><path d="m12 21 12-15 2 1.6L14.6 22z"/><circle cx="25.5" cy="5.5" r="3"/></svg><span><b class="mc">投石機</b>群れをまとめて砕く。空は撃てない。Lv3：<strong>火炎</strong>（燃える床）か<strong>氷</strong>（足止め）</span></div>
-    <div><svg viewBox="0 0 32 32" fill="currentColor"><path d="M11 30h10l-1.5-14h-7z"/><path d="M9.5 16h13L16 5z" opacity=".8"/><path d="m16 0 3 3.5-3 3.5-3-3.5z" fill="#9fe8ff"/></svg><span><b class="mc">魔法の塔</b>鎧を通し、霊体にも効く。Lv3：<strong>雷</strong>（4体に連鎖）か<strong>呪い</strong>（傷が4割増し）</span></div>
-    <div><svg viewBox="0 0 32 32" fill="currentColor"><path d="M8 30h10v-3H8z"/><path d="M12 27V3h2v24z"/><path d="M14 4h13l-3 5 3 5H14z" fill="#e85a4a"/></svg><span><b class="mc">軍旗の塔</b>攻撃しないが、まわりの塔の威力・速さ・射程を上げる</span></div>
-    <div><svg viewBox="0 0 32 32" fill="currentColor"><path d="M3 26 10 9l7 6 4-5 8 16z" opacity=".7"/><circle cx="23" cy="25" r="4" fill="#ffd040"/></svg><span><b class="mc">金鉱</b>波のはじめに金貨を生む。今の守りか、先への投資か</span></div>
-    <div><svg viewBox="0 0 32 32" fill="currentColor"><path d="M2 12h4V9h3v3h4V9h6v3h4V9h3v3h4v16H2z"/></svg><span><b class="mc">城壁</b>道の上の<strong>橙の輪</strong>に建てる。地上の敵は壊すまで進めない</span></div>
+    <div><img src="img/tw/archer.webp" alt="" loading="lazy"><span><b class="mc">弓の塔</b>速い・空も撃てる。Lv3：<strong>連射</strong>か<strong>狙撃</strong>（鎧を通す一撃）</span></div>
+    <div><img src="img/tw/catapult.webp" alt="" loading="lazy"><span><b class="mc">投石機</b>群れをまとめて砕く。空は撃てない。Lv3：<strong>火炎</strong>（燃える床）か<strong>氷</strong>（足止め）</span></div>
+    <div><img src="img/tw/mage.webp" alt="" loading="lazy"><span><b class="mc">魔法の塔</b>鎧を通し、霊体にも効く。Lv3：<strong>雷</strong>（4体に連鎖）か<strong>呪い</strong>（傷が4割増し）</span></div>
+    <div><img src="img/tw/banner.webp" alt="" loading="lazy"><span><b class="mc">軍旗の塔</b>攻撃しないが、まわりの塔の威力・速さ・射程を上げる</span></div>
+    <div><img src="img/tw/mine.webp" alt="" loading="lazy"><span><b class="mc">金鉱</b>波のはじめに金貨を生む。今の守りか、先への投資か</span></div>
+    <div><img src="img/tw/wall.webp" alt="" loading="lazy"><span><b class="mc">城壁</b>道の上の<strong>橙の輪</strong>に建てる。地上の敵は壊すまで進めない</span></div>
   </div>
   <h2 class="mc">魔物</h2>
   <div class="en"><span><img src="img/foe/goblin.webp" alt="" loading="lazy">ゴブリン</span><span><img src="img/foe/wolf.webp" alt="" loading="lazy">魔狼（速い）</span><span><img src="img/foe/orc.webp" alt="" loading="lazy">オーク（鎧）</span><span><img src="img/foe/skeleton.webp" alt="" loading="lazy">骸骨兵（矢が効きにくい）</span><span><img src="img/foe/troll.webp" alt="" loading="lazy">トロル（固い）</span><span><img src="img/foe/shield.webp" alt="" loading="lazy">盾兵（盾が矢と石を防ぐ→魔法で割る）</span><span><img src="img/foe/ghost.webp" alt="" loading="lazy">霊体（魔法と流星だけ効く・壁をすり抜け）</span><span><img src="img/foe/healer.webp" alt="" loading="lazy">回復僧（仲間を治す→先に倒す）</span><span><img src="img/foe/slime.webp" alt="" loading="lazy">分裂スライム（倒すと分かれる）</span><span><img src="img/foe/thrower.webp" alt="" loading="lazy">投石オーク（塔を止める）</span><span><img src="img/foe/rider.webp" alt="" loading="lazy">狼騎兵（壁を跳ぶ）</span><span><img src="img/foe/ogre.webp" alt="" loading="lazy">オーガの王（吠えて仲間を速く・手下を呼ぶ）</span><span class="air"><img src="img/foe/bat.webp" alt="" loading="lazy">大コウモリ</span><span class="air"><img src="img/foe/wyvern.webp" alt="" loading="lazy">ワイバーン</span><span class="air"><img src="img/foe/dragon.webp" alt="" loading="lazy">黒竜（炎で塔を止める）</span></div>
@@ -167,7 +132,7 @@ const rec=id=>(sv.stages||{})[id]||{};
 const best=(id,k)=>((sv.best||{})[id]||{})[k];
 let DK=DIFFS[sv.diff]?sv.diff:'normal', EN=false;
 const fmt=n=>Math.round(n).toLocaleString('ja-JP');
-function show(id){ for(const s of document.querySelectorAll('.scr')) s.hidden=s.id!==id; if(id==='stages') renderStages(); history.replaceState(null,'',id==='title'?location.pathname+location.search:'#'+id); }
+function show(id){ for(const s of document.querySelectorAll('.scr')) s.hidden=s.id!==id; document.body.classList.toggle('sub',id!=='title'); if(id==='stages') renderStages(); history.replaceState(null,'',id==='title'?location.pathname+location.search:'#'+id); }
 function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.style.opacity=0,1800); setTimeout(()=>d.remove(),2400); }
 const free=/[?&]all\b/.test(location.search);
 function renderStages(){

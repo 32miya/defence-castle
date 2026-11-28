@@ -169,3 +169,37 @@ table.tdSc tr.d td{color:#d9c8ff;border:none}
 #tdFoe img.fp{width:84px;height:84px;flex:none;border-radius:50%;box-shadow:0 0 0 2px #d9b46a,0 4px 14px rgba(0,0,0,.6)}
 .tdBox ul.foes li{display:flex;gap:8px;align-items:center}
 .tdBox ul.foes img.fb{width:44px;height:44px;flex:none;border-radius:50%;box-shadow:0 0 0 1px #d9b46a}
+/* 塔の絵 */
+.tdCard img.twi{width:46px;height:46px;border-radius:50%;margin-bottom:1px}
+.tdInfo img.twi{width:58px;height:58px;flex:none;border-radius:50%}
+.tdAct .br{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:6px 6px}
+.tdAct .br img.twi{width:42px;height:42px;flex:none;border-radius:50%}
+.tdAct .br span{min-width:0}.tdAct .br span b{font-size:13.5px}
+/* 波の告知の帯 */
+#tdBanner{top:30%;font-size:inherit;letter-spacing:0;text-shadow:none;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+#tdBanner .rb{width:min(94vw,520px);aspect-ratio:1100/270;background:url(img/rib.webp) center/100% 100% no-repeat;container-type:inline-size;display:flex;align-items:center;justify-content:center;padding:0 14% 2.5%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+#tdBanner.boss .rb{aspect-ratio:1100/292;background-image:url(img/rib-boss.webp);padding-bottom:3.5%}
+#tdBanner .rb span{font-size:6.4cqw;font-weight:800;letter-spacing:.12em;color:#fff2c8;text-shadow:0 2px 0 #2a1440,0 0 12px rgba(255,210,120,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tdBanner.boss .rb span{color:#ffe0d0;text-shadow:0 2px 0 #300,0 0 14px rgba(255,80,40,.8)}
+#tdBanner small{margin-top:4px;max-width:92vw;font-size:13px;font-weight:700;color:#f3e6ff;padding:3px 12px;border-radius:10px;background:rgba(12,8,26,.72);text-shadow:0 1px 2px #000;line-height:1.5}
+#tdBanner small:empty{display:none}
+/* 出陣前の画面（城門と金の枠） */
+.tdBrief{position:relative;flex:none;width:min(94vw,480px,calc((100dvh - 28px)/1.36));container-type:inline-size;background-position:top center,bottom center,center;background-size:100% auto,100% auto,100% 100%;background-repeat:no-repeat;display:flex;flex-direction:column;align-items:center;animation:tdIn2 .4s ease-out;text-align:left}
+.tdBrief .bT{margin-top:17.6cqw;height:11.4cqw;width:62cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tdBrief .bT .k{margin:0;font-size:2.5cqw;letter-spacing:.25em;color:#d9c8ff;opacity:.9}
+.tdBrief .bT h2{margin:.2cqw 0 0;font-size:6.2cqw;line-height:1.15;letter-spacing:.1em;color:#ffe9a8;text-shadow:0 2px 0 #000,0 0 14px rgba(226,181,74,.5);white-space:nowrap}
+.tdBrief .bP{margin-top:6.4cqw;width:64cqw;min-height:56cqw;max-height:calc(100dvh - 40px - 90cqw);overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:3cqw 2.4cqw;border-radius:1.4cqw;background:rgba(10,8,26,.55);font-size:3.4cqw}
+.tdBrief .bP::-webkit-scrollbar{display:none}
+.tdBrief .bP p{margin:0 0 1.4cqw;font-size:3.4cqw;line-height:1.75}
+.tdBrief .bP p.st{font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+.tdBrief .bP .k2{margin:2.6cqw 0 1cqw;font-size:2.8cqw;letter-spacing:.2em;color:#e9d6a0;opacity:1}
+.tdBrief .tdTog{gap:1.2cqw}.tdBrief .tdTog button{min-height:9.5cqw;font-size:3.1cqw;border-radius:2cqw;background:rgba(0,0,0,.25)}
+.tdBrief .tdTog button small{font-size:2.4cqw}
+.tdBrief ul.foes{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:1cqw}
+.tdBrief ul.foes li{display:flex;gap:2cqw;align-items:center;font-size:3.1cqw;line-height:1.55;padding:1.2cqw 1.8cqw;border-radius:2cqw;background:rgba(255,120,100,.08);border:1px solid rgba(255,140,120,.25)}
+.tdBrief ul.foes img.fb{width:11cqw;height:11cqw}
+.tdBrief ul.foes b{color:#ffb0a0}
+.tdBrief .bGo{margin-top:5.4cqw;width:58cqw;height:13.2cqw;border:0;background:none;color:#fff6dc;font-size:5.2cqw;font-weight:800;letter-spacing:.16em;text-shadow:0 2px 0 #3a1868,0 0 12px rgba(255,220,150,.5);cursor:pointer}
+.tdBrief .bBk{margin-top:3.6cqw;width:37cqw;height:8.8cqw;display:flex;align-items:center;justify-content:center;font-size:3.5cqw;font-weight:700;letter-spacing:.12em;color:#e9dcff;text-decoration:none}
+.tdBrief .bBk{margin-bottom:22.9cqw}
+.tdBrief .bGo:active,.tdBrief .bBk:active{transform:scale(.97)}
